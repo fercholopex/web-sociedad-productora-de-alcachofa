@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Logo Siempre Alcachofa</title>
+  <desc id="desc">Alcachofa minimalista trazada con líneas verdes.</desc>
+  <g fill="none" stroke="#2E7D32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 56C18 47 12 33 17 20c8 2 13 8 15 17 2-9 7-15 15-17 5 13-1 27-15 36Z"/>
+    <path d="M32 56c-4-13-4-27 0-44"/>
+    <path d="M19 25c8 4 12 10 13 20"/>
+    <path d="M45 25c-8 4-12 10-13 20"/>
+    <path d="M24 18c1-6 4-10 8-13 4 3 7 7 8 13"/>
+    <path d="M25 51h14"/>
+  </g>
+</svg>

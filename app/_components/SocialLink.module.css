@@ -1,0 +1,132 @@
+.link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(46, 125, 50, 0.2);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--color-green, #2e7d32);
+  box-shadow: 0 3px 9px rgba(20, 42, 24, 0.05);
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+}
+
+.link:focus-visible {
+  outline: 3px solid var(--color-green, #2e7d32);
+  outline-offset: 4px;
+}
+
+.link:active {
+  transform: scale(0.96);
+}
+
+.floating {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 90;
+  animation: appear 450ms ease-out both;
+}
+
+.floatingLink {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(20, 42, 24, 0.14), 0 2px 6px rgba(20, 42, 24, 0.05);
+}
+
+.floatingLink .icon {
+  width: 29px;
+  height: 29px;
+}
+
+.tooltip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 10px 14px;
+  border: 1px solid rgba(46, 125, 50, 0.15);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-green, #2e7d32);
+  box-shadow: 0 4px 18px rgba(20, 42, 24, 0.1);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(4px, -50%);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.floating:focus-within .tooltip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    border-color: rgba(46, 125, 50, 0.5);
+    box-shadow: 0 7px 18px rgba(20, 42, 24, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .floating:hover .tooltip {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (max-width: 767px) {
+  .floating {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .floatingLink {
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+  }
+
+  .floatingLink .icon {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating {
+    animation: none;
+  }
+
+  .link,
+  .tooltip {
+    transition: none;
+  }
+
+  .link:hover,
+  .link:active {
+    transform: none;
+  }
+}
