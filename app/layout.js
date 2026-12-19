@@ -11,9 +11,13 @@ const poppins = Poppins({
 export const metadata = {
   title: "Siempre Alcachofa | Productores de Alcachofa",
   description:
-    "Siempre Alcachofa produce alcachofa premium, espárrago y rúcula para restaurantes, hoteles, distribuidores y alta cocina.",
+    "Descubre los vegetales frescos de Siempre Alcachofa y nuestras especialidades de alcachofa en salmuera, escabeche, aderezo y té con jamaica y chía.",
   keywords: [
     "alcachofa premium",
+    "alcachofa en salmuera",
+    "alcachofa en escabeche",
+    "aderezo de alcachofa",
+    "té de alcachofa",
     "vegetales premium",
     "espárrago",
     "rúcula",

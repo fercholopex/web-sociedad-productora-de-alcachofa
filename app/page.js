@@ -2,9 +2,7 @@ import Loader from "./_components/Loader";
 import Navbar from "./_components/Navbar";
 import Hero from "./_components/Hero";
 import IntroSection from "./_components/IntroSection";
-import ProductsSection from "./_components/ProductsSection";
-import ValuesSection from "./_components/ValuesSection";
-import ContactSection from "./_components/ContactSection";
+import ProductInquiry from "./_components/ProductInquiry";
 import Footer from "./_components/Footer";
 import WhatsAppButton from "./_components/WhatsAppButton";
 import BackToTop from "./_components/BackToTop";
@@ -19,9 +17,7 @@ export default function Home() {
       <main>
         <Hero />
         <IntroSection />
-        <ProductsSection />
-        <ValuesSection />
-        <ContactSection />
+        <ProductInquiry />
       </main>
 
       <Footer />

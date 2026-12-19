@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { products } from '../_lib/products';
 
 function AnimatedCounter({ target, suffix = '', duration = 2000 }) {
   const [count, setCount] = useState(0);
@@ -47,7 +48,7 @@ function AnimatedCounter({ target, suffix = '', duration = 2000 }) {
 export default function IntroSection() {
   const stats = [
     { value: 15, suffix: '+', label: 'Años de experiencia' },
-    { value: 100, suffix: '%', label: 'Productos frescos' },
+    { value: products.length, label: 'Productos en catálogo' },
     { value: 500, suffix: '+', label: 'Clientes satisfechos' },
   ];
 

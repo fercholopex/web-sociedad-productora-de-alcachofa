@@ -1,129 +1,276 @@
 'use client';
 
-import { useState } from 'react';
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import { products } from '../_lib/products';
+import styles from './ProductsSection.module.css';
 
-export default function ProductsSection() {
-  const [hoveredId, setHoveredId] = useState(null);
+const freshProduce = products.filter((product) => !product.format);
+const specialties = products.filter((product) => product.format);
 
-  const products = [
-    {
-      id: 'alcachofa',
-      title: 'Alcachofa',
-      desc: 'Selección premium con textura firme, sabor limpio y presencia ideal para alta cocina.',
-      image: '/product-alcachofa.png',
-      featured: true,
-      color: '#2E7D32',
-    },
-    {
-      id: 'esparrago',
-      title: 'Espárrago',
-      desc: 'Frescura y calidad en tallos uniformes, pensados para servicio constante y emplatado fino.',
-      image: '/product-esparrago.png',
-      featured: false,
-      color: '#558B2F',
-    },
-    {
-      id: 'arugula',
-      title: 'Arúgula',
-      desc: 'Ideal para alta cocina: hoja vibrante, perfil aromático y frescura lista para crear contraste.',
-      image: '/product-arugula.png',
-      featured: false,
-      color: '#33691E',
-    },
-  ];
+const formatIcons = {
+  jar: 'M6 3h12v4H6zM8 7c0 2-3 2-3 5v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7c0-3-3-3-3-5M5 12h14M5 17h14',
+  bottle: 'M9 2h6v3H9zM10 5v3c0 2-3.5 2.5-3.5 5v7a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-7c0-2.5-3.5-3-3.5-5V5M7 13h10M7 18h10',
+  pouch: 'M4 3h16l-1 5 1 13H4L5 8zM5 7h14M5 18h14M9 12l3 3 4-5',
+  tea: 'M3 9h14v4a7 7 0 0 1-14 0zM17 10h2a3 3 0 0 1 0 6h-2M3 21h16M8 6c2-2-2-2 0-4m5 4c2-2-2-2 0-4',
+};
+
+function QuoteLink({ product, onQuote, expanded = false }) {
+  return (
+    <a
+      href="#formulario"
+      className={expanded ? styles.quoteButton : styles.quote}
+      onClick={() => onQuote(product.id)}
+      aria-label={`Solicitar cotización de ${product.title}`}
+    >
+      Solicitar cotización
+      <svg viewBox="0 0 24 24" width="18" height="18" className="icon-stroke" aria-hidden="true">
+        <path d="M4 12h16m-6-6 6 6-6 6" />
+      </svg>
+    </a>
+  );
+}
+
+function ProductPhoto({ product }) {
+  const isPackaged = Boolean(product.format);
 
   return (
-    <section id="productos" className="py-20 pb-[108px] max-md:py-12 relative overflow-hidden" aria-label="Productos">
-      {/* Decorative background */}
-      <div className="decoration-circle w-[500px] h-[500px] top-[20%] -right-[200px]" />
+    <Image
+      unoptimized
+      src={product.image}
+      alt={product.title}
+      width={isPackaged ? 864 : 1024}
+      height={isPackaged ? 1152 : 1024}
+    />
+  );
+}
 
-      <div className="w-[min(1120px,calc(100%-48px))] max-md:w-[min(1120px,calc(100%-32px))] mx-auto">
-        {/* Section header */}
-        <div className="text-center mb-14" data-animate="fade-up">
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <div className="w-[40px] h-[2px] bg-green rounded-full" />
-            <p className="m-0 text-green text-[0.78rem] font-bold uppercase tracking-wider">
-              Lo que cultivamos
-            </p>
-            <div className="w-[40px] h-[2px] bg-green rounded-full" />
-          </div>
-          <h2 className="m-0 text-text text-[2.7rem] leading-[1.14] font-bold max-[980px]:text-[2.15rem]">
-            Nuestros Productos
-          </h2>
-          <p className="max-w-[560px] mx-auto mt-4 text-muted">
-            Vegetales seleccionados para la excelencia culinaria, del campo a tu cocina.
-          </p>
-        </div>
+function PhotoButton({ product, onPreview }) {
+  return (
+    <button
+      type="button"
+      className={styles.photo}
+      onClick={() => onPreview(product)}
+      aria-label={`Ampliar foto de ${product.title}`}
+      aria-haspopup="dialog"
+    >
+      <ProductPhoto product={product} />
+    </button>
+  );
+}
 
-        {/* Products grid */}
-        <div className="grid grid-cols-3 gap-7 max-[980px]:grid-cols-2 max-md:grid-cols-1">
-          {products.map((product, index) => (
-            <div
+function FreshCard({ product, onPreview, onQuote }) {
+  return (
+    <article className={styles.card}>
+      <header className={styles.fresh} style={{ '--accent': product.accent }}>
+        <PhotoButton product={product} onPreview={onPreview} />
+        {product.featured && <span className={styles.badge}>★ Premium</span>}
+        <h3>{product.title}</h3>
+      </header>
+      <div className={styles.info}>
+        <p>{product.description}</p>
+        <QuoteLink product={product} onQuote={onQuote} />
+      </div>
+    </article>
+  );
+}
+
+function SpecialtyCard({ product, onPreview, onQuote, visible }) {
+  return (
+    <article className={`${styles.card} ${styles.specialty}`} inert={!visible}>
+      <PhotoButton product={product} onPreview={onPreview} />
+      <div className={styles.caption}>
+        <p className={styles.presentation}>
+          <svg viewBox="0 0 24 24" width="20" height="20" className="icon-stroke-thin" aria-hidden="true">
+            <path d={formatIcons[product.format]} />
+          </svg>
+          {product.presentation}
+        </p>
+        <h4>{product.title}</h4>
+        <p className={styles.serving}>{product.serving}</p>
+        <QuoteLink product={product} onQuote={onQuote} />
+      </div>
+    </article>
+  );
+}
+
+function SpecialtyCarousel({ onPreview, onQuote }) {
+  const track = useRef(null);
+  const [first, setFirst] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(2);
+  const positions = specialties.length - visibleCount + 1;
+
+  useEffect(() => {
+    const strip = track.current;
+    const [firstCard, secondCard] = strip.children;
+
+    // Measure the actual spacing so swipes, arrows and breakpoints stay in sync.
+    const syncPosition = () => {
+      const step = secondCard.offsetLeft - firstCard.offsetLeft;
+      if (!step) return;
+      const last = Math.round((strip.scrollWidth - strip.clientWidth) / step);
+      setVisibleCount(specialties.length - last);
+      setFirst(Math.max(0, Math.min(last, Math.round(strip.scrollLeft / step))));
+    };
+
+    const observer = new ResizeObserver(syncPosition);
+    observer.observe(strip);
+    observer.observe(firstCard);
+    strip.addEventListener('scroll', syncPosition, { passive: true });
+    return () => {
+      observer.disconnect();
+      strip.removeEventListener('scroll', syncPosition);
+    };
+  }, []);
+
+  function show(position) {
+    const strip = track.current;
+    const target = strip.children[(position + positions) % positions];
+    strip.scrollTo({ left: target.offsetLeft - strip.children[0].offsetLeft });
+  }
+
+  function handleKeyDown(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const keys = { ArrowLeft: first - 1, ArrowRight: first + 1, Home: 0, End: positions - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    if (track.current.contains(event.target)) track.current.focus({ preventScroll: true });
+    show(keys[event.key]);
+  }
+
+  return (
+    <section
+      className={styles.carousel}
+      aria-labelledby="specialties-title"
+      aria-roledescription="carrusel"
+      onKeyDown={handleKeyDown}
+    >
+      <h3 id="specialties-title" className={styles.specialtiesTitle}>Especialidades de alcachofa</h3>
+      <div
+        id="specialties-track"
+        className={styles.track}
+        ref={track}
+        tabIndex={0}
+        role="group"
+        aria-label="Especialidades. Usa las flechas para cambiar de producto."
+      >
+        {specialties.map((product, index) => (
+          <SpecialtyCard
+            key={product.id}
+            product={product}
+            onPreview={onPreview}
+            onQuote={onQuote}
+            visible={index >= first && index < first + visibleCount}
+          />
+        ))}
+      </div>
+      <div className={styles.controls}>
+        <button type="button" className={styles.arrow} onClick={() => show(first - 1)} aria-controls="specialties-track" aria-label="Especialidad anterior">
+          <svg viewBox="0 0 24 24" width="20" height="20" className="icon-stroke" aria-hidden="true">
+            <path d="M20 12H4m6-6-6 6 6 6" />
+          </svg>
+        </button>
+        <div className={styles.dots}>
+          {specialties.slice(0, positions).map((product, index) => (
+            <button
               key={product.id}
-              className="product-card group relative rounded-3xl overflow-hidden bg-white border border-gray-200/80 shadow-sm transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_25px_50px_rgba(0,0,0,0.12)]"
-              onMouseEnter={() => setHoveredId(product.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              data-animate="fade-up"
-              style={{ '--delay': `${index * 120}ms` }}
-            >
-              {/* Image container */}
-              <div className="relative h-[240px] overflow-hidden">
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-full h-full object-cover product-card-img"
-                />
-                {/* Overlay gradient */}
-                <div
-                  className="absolute inset-0 transition-opacity duration-500"
-                  style={{
-                    background: `linear-gradient(180deg, transparent 30%, ${product.color}CC 100%)`,
-                    opacity: hoveredId === product.id ? 0.9 : 0.6,
-                  }}
-                />
-                {/* Featured badge */}
-                {product.featured && (
-                  <div className="absolute top-4 left-4 py-1.5 px-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[0.72rem] font-bold uppercase tracking-wider">
-                    ⭐ Premium
-                  </div>
-                )}
-                {/* Title overlay on image */}
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-white text-[1.8rem] font-bold leading-tight drop-shadow-lg">
-                    {product.title}
-                  </h3>
-                </div>
-              </div>
-
-              {/* Card body */}
-              <div className="relative p-6 card-shimmer">
-                <p className="text-gray-600 text-[0.95rem] leading-relaxed mb-4">
-                  {product.desc}
-                </p>
-                <a
-                  href="#formulario"
-                  className="inline-flex items-center gap-2 text-green font-semibold text-[0.9rem] transition-all duration-300 group-hover:gap-3"
-                >
-                  Solicitar cotización
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </a>
-              </div>
-
-              {/* Animated border accent */}
-              <div
-                className="absolute bottom-0 left-0 right-0 h-[3px] transition-transform duration-500 origin-left"
-                style={{
-                  background: `linear-gradient(90deg, ${product.color}, #66BB6A)`,
-                  transform: hoveredId === product.id ? 'scaleX(1)' : 'scaleX(0)',
-                }}
-              />
-            </div>
+              type="button"
+              className={styles.dot}
+              aria-label={`Mostrar desde ${product.title}`}
+              aria-controls="specialties-track"
+              aria-current={index === first ? 'true' : undefined}
+              onClick={() => show(index)}
+            />
           ))}
         </div>
+        <button type="button" className={styles.arrow} onClick={() => show(first + 1)} aria-controls="specialties-track" aria-label="Siguiente especialidad">
+          <svg viewBox="0 0 24 24" width="20" height="20" className="icon-stroke" aria-hidden="true">
+            <path d="M4 12h16m-6-6 6 6-6 6" />
+          </svg>
+        </button>
+        <span className="sr-only" role="status">
+          {specialties.slice(first, first + visibleCount).map((product) => product.title).join(', ')}
+        </span>
       </div>
+    </section>
+  );
+}
+
+function ProductDetails({ product, onClose, onQuote }) {
+  const dialog = useRef(null);
+
+  useEffect(() => {
+    dialog.current.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      aria-labelledby="product-name"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current.close();
+      }}
+    >
+      <div className={styles.details}>
+        <button
+          type="button"
+          className={styles.close}
+          onClick={() => dialog.current.close()}
+          aria-label="Cerrar"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" className="icon-stroke" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <ProductPhoto product={product} />
+        <div className={styles.copy}>
+          <h3 id="product-name">{product.title}</h3>
+          {product.presentation && (
+            <p className={styles.format}>
+              {product.presentation}
+              {product.drainedWeight && ` · Masa drenada ${product.drainedWeight}`}
+            </p>
+          )}
+          <p>{product.description}</p>
+          <QuoteLink
+            product={product}
+            expanded
+            onQuote={(id) => {
+              dialog.current.close();
+              onQuote(id);
+            }}
+          />
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function ProductsSection({ onQuote }) {
+  const [preview, setPreview] = useState(null);
+
+  return (
+    <section id="productos" className={styles.section} aria-labelledby="catalog-title">
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <p className={styles.eyebrow}>Del campo a tu mesa</p>
+          <h2 id="catalog-title">Nuestros productos</h2>
+        </div>
+
+        <div className={styles.grid}>
+          {freshProduce.map((product) => (
+            <FreshCard key={product.id} product={product} onPreview={setPreview} onQuote={onQuote} />
+          ))}
+        </div>
+
+        <SpecialtyCarousel onPreview={setPreview} onQuote={onQuote} />
+      </div>
+
+      {preview && (
+        <ProductDetails product={preview} onClose={() => setPreview(null)} onQuote={onQuote} />
+      )}
     </section>
   );
 }

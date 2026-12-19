@@ -264,12 +264,6 @@ input:focus, select:focus, textarea:focus {
   100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
 }
 
-/* Shimmer sweep */
-@keyframes shimmerSweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
 /* Rotate slow */
 @keyframes rotateSlow {
   0% { transform: rotate(0deg); }
@@ -328,39 +322,6 @@ input:focus, select:focus, textarea:focus {
 
 .hero-cta {
   animation: heroSubReveal 900ms ease 1300ms both;
-}
-
-/* Product card image hover */
-.product-card-img {
-  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1), filter 600ms ease;
-}
-
-.product-card:hover .product-card-img {
-  transform: scale(1.08);
-  filter: brightness(1.05);
-}
-
-/* Card shimmer overlay */
-.card-shimmer::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.15) 50%,
-    transparent 65%
-  );
-  transform: translateX(-100%);
-  pointer-events: none;
-  border-radius: inherit;
-}
-
-.product-card:hover .card-shimmer::after {
-  animation: shimmerSweep 700ms ease forwards;
 }
 
 /* Stat counter separator line */

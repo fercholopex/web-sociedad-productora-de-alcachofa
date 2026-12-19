@@ -1,3 +1,5 @@
+import { products } from './products';
+
 export const WHATSAPP_URL = 'https://wa.me/5215539327106';
 
 export const inquiryFields = [
@@ -7,21 +9,19 @@ export const inquiryFields = [
   { id: 'telefono', label: 'Teléfono', type: 'tel', colSpan: 1, autoComplete: 'tel' },
   { id: 'ciudad', label: 'Ciudad', type: 'text', colSpan: 1, autoComplete: 'address-level2' },
   {
-    id: 'producto', label: 'Producto de interés', type: 'select', colSpan: 1,
-    options: [
-      { value: '', label: 'Selecciona...' },
-      { value: 'alcachofa', label: 'Alcachofa' },
-      { value: 'esparrago', label: 'Espárrago' },
-      { value: 'arugula', label: 'Arúgula' },
-    ],
-  },
-  {
-    id: 'tipo_cliente', label: 'Tipo de cliente', type: 'select', colSpan: 2,
+    id: 'tipo_cliente', label: 'Tipo de cliente', type: 'select', colSpan: 1,
     options: [
       { value: '', label: 'Selecciona...' },
       { value: 'restaurante', label: 'Restaurante' },
       { value: 'hotel', label: 'Hotel' },
       { value: 'distribuidor', label: 'Distribuidor' },
+    ],
+  },
+  {
+    id: 'producto', label: 'Producto de interés', type: 'select', colSpan: 2,
+    options: [
+      { value: '', label: 'Selecciona...' },
+      ...products.map(({ id, title }) => ({ value: id, label: title })),
     ],
   },
   { id: 'mensaje', label: 'Mensaje', type: 'textarea', colSpan: 2 },

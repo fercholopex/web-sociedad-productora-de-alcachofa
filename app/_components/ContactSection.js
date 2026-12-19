@@ -4,9 +4,14 @@ import { useState } from 'react';
 import SocialLink, { socialLinks } from './SocialLink';
 import { createWhatsAppInquiryUrl, inquiryFields } from '../_lib/whatsapp';
 
-export default function ContactSection() {
-  const [whatsappUrl, setWhatsappUrl] = useState('');
+const address = '16 de Septiembre, Vicente Riva Palacio, 56200 Vicente Riva Palacio, Méx.';
+const phone = '+52 1 55 3932 7106';
+const email = 'ventas@siemprealcachofa.com.mx';
+
+export default function ContactSection({ productId, onProductChange }) {
+  const [submittedInquiry, setSubmittedInquiry] = useState(null);
   const [focusedField, setFocusedField] = useState(null);
+  const whatsappUrl = submittedInquiry?.productId === productId ? submittedInquiry?.url : null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -14,14 +19,15 @@ export default function ContactSection() {
     if (!form.reportValidity()) return;
 
     const url = createWhatsAppInquiryUrl(new FormData(form));
-    setWhatsappUrl(url);
+    setSubmittedInquiry({ productId, url });
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const contactInfo = [
     {
       label: 'Dirección',
-      value: 'Zona agrícola · México',
+      value: address,
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
       icon: (
         <>
           <path d="M12 21s7-5.4 7-12a7 7 0 0 0-14 0c0 6.6 7 12 7 12Z" />
@@ -31,14 +37,16 @@ export default function ContactSection() {
     },
     {
       label: 'Teléfono',
-      value: '+52 000 000 0000',
+      value: phone,
+      href: `tel:${phone.replaceAll(' ', '')}`,
       icon: (
         <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.3 19.3 0 0 1-6-6A19.7 19.7 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
       ),
     },
     {
       label: 'Correo',
-      value: 'contacto@siemprealcachofa.com',
+      value: email,
+      href: `mailto:${email}`,
       icon: (
         <>
           <path d="M4 4h16v16H4z" />
@@ -92,13 +100,19 @@ export default function ContactSection() {
               {contactInfo.map((item, i) => (
                 <li key={i} className="flex items-center gap-4 group">
                   <div className="w-[44px] h-[44px] flex-shrink-0 grid place-items-center rounded-xl bg-green/8 text-green transition-all duration-300 group-hover:bg-green group-hover:text-white group-hover:scale-110 group-hover:shadow-md">
-                    <svg viewBox="0 0 24 24" className="w-[22px] h-[22px] icon-stroke" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="w-[22px] h-[22px] icon-stroke" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       {item.icon}
                     </svg>
                   </div>
                   <div className="min-w-0 [overflow-wrap:anywhere]">
                     <p className="m-0 text-text/70 text-[0.8rem] font-semibold uppercase tracking-wider">{item.label}</p>
-                    <p className="m-0 text-text text-[0.93rem] mt-0.5">{item.value}</p>
+                    <p className="m-0 text-text text-[0.93rem] mt-0.5">
+                      {item.href ? (
+                        <a href={item.href} className="underline-offset-4 hover:text-green hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green">
+                          {item.value}
+                        </a>
+                      ) : item.value}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -120,9 +134,9 @@ export default function ContactSection() {
         <form
           id="formulario"
           onSubmit={handleSubmit}
-          onChange={() => setWhatsappUrl('')}
+          onChange={() => setSubmittedInquiry(null)}
           aria-describedby="whatsapp-form-help"
-          className="rounded-2xl shadow-[0_18px_45px_rgba(20,42,24,0.08)] bg-white border border-green/8 p-[30px] md:p-[36px] transition-all duration-500 hover:shadow-[0_25px_55px_rgba(20,42,24,0.12)]"
+          className="min-w-0 rounded-2xl shadow-[0_18px_45px_rgba(20,42,24,0.08)] bg-white border border-green/8 p-5 sm:p-[30px] md:p-[36px] transition-all duration-500 hover:shadow-[0_25px_55px_rgba(20,42,24,0.12)]"
           data-animate="fade-right"
         >
           <h3 className="m-0 mb-6 text-text text-[1.2rem] font-bold">
@@ -133,7 +147,7 @@ export default function ContactSection() {
             {inquiryFields.map((field) => (
               <div
                 key={field.id}
-                className={`flex flex-col gap-2 ${field.colSpan === 2 ? 'col-span-2 max-md:col-span-1' : ''}`}
+                className={`flex min-w-0 flex-col gap-2 ${field.colSpan === 2 ? 'col-span-2 max-md:col-span-1' : ''}`}
               >
                 <label
                   htmlFor={field.id}
@@ -158,7 +172,9 @@ export default function ContactSection() {
                   <select
                     id={field.id}
                     name={field.id}
-                    className="h-[52px] px-4 rounded-xl border border-gray-200 bg-gray-50/50 text-text outline-none focus:border-green focus:bg-white focus:shadow-[0_0_0_4px_rgba(102,187,106,0.12)] transition-all duration-300"
+                    value={field.id === 'producto' ? productId : undefined}
+                    onChange={field.id === 'producto' ? (event) => onProductChange(event.target.value) : undefined}
+                    className="h-[52px] min-w-0 w-full truncate px-4 rounded-xl border border-gray-200 bg-gray-50/50 text-text outline-none focus:border-green focus:bg-white focus:shadow-[0_0_0_4px_rgba(102,187,106,0.12)] transition-all duration-300"
                     onFocus={() => setFocusedField(field.id)}
                     onBlur={() => setFocusedField(null)}
                     required
